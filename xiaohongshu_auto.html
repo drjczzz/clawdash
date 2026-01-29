@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小红书自动化助手 v2.0</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 680px;
+            margin: 40px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            border-radius: 20px;
+            min-height: 100vh;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        h1 span { font-size: 14px; color: #8b5cf6; display: block; margin-top: 5px; }
+        .card {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px 20px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        .status {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+            font-weight: 500;
+        }
+        .status.running { 
+            display: block; 
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(139, 92, 246, 0.3));
+            animation: pulse 2s infinite;
+        }
+        .status.success { 
+            display: block; 
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(5, 150, 105, 0.3));
+        }
+        .status.error { 
+            display: block; 
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(220, 38, 38, 0.3));
+        }
+        .log {
+            background: rgba(0,0,0,0.4);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            font-family: 'Fira Code', 'Monaco', monospace;
+            font-size: 13px;
+            max-height: 250px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+        .log::-webkit-scrollbar { width: 8px; }
+        .log::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        .log::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+        .checkbox-group {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 10px 16px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            transition: background 0.2s;
+        }
+        .checkbox-group label:hover { background: rgba(255,255,255,0.1); }
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #8b5cf6;
+        }
+        .config-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .config-item {
+            flex: 1;
+            min-width: 150px;
+        }
+        .config-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #a5b4fc;
+        }
+        .config-item input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            font-size: 15px;
+        }
+        .config-item input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            background: rgba(255,255,255,0.1);
+        }
+        .tips {
+            background: rgba(99, 102, 241, 0.15);
+            border-left: 4px solid #6366f1;
+            padding: 16px;
+            border-radius: 0 12px 12px 0;
+            margin: 16px 0;
+        }
+        .tips strong { color: #a5b4fc; }
+        .step-list {
+            counter-reset: step;
+            list-style: none;
+            padding: 0;
+        }
+        .step-list li {
+            counter-increment: step;
+            padding: 12px 0 12px 50px;
+            position: relative;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .step-list li:last-child { border-bottom: none; }
+        .step-list li::before {
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 12px;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .step-list kbd {
+            background: rgba(255,255,255,0.15);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 0 3px;
+        }
+        .script-area {
+            background: rgba(0,0,0,0.5);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        .script-area textarea {
+            width: 100%;
+            height: 150px;
+            background: transparent;
+            color: #10b981;
+            border: none;
+            font-family: 'Fira Code', 'Monaco', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            resize: vertical;
+        }
+        .script-area textarea:focus { outline: none; }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-group .btn { flex: 1; margin: 0; }
+        .version-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .stat-item {
+            background: rgba(255,255,255,0.05);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .stat-item .num {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #6366f1, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-item .label {
+            font-size: 13px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+        .warning-box {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+        .warning-box strong { color: #fbbf24; }
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>📕 小红书自动化助手 <span class="version-tag">v2.0 优化版</span></h1>
+    
+    <!-- 快速开始 -->
+    <div class="card">
+        <h3>🚀 快速开始</h3>
+        <div class="quick-actions">
+            <button class="btn btn-primary" id="runDirectBtn" onclick="runDirect()">
+                ⚡ 直接执行脚本
+            </button>
+            <button class="btn btn-success" onclick="copyAndGuide()">
+                📋 复制脚本代码
+            </button>
+        </div>
+        <p style="margin-top: 16px; color: #9ca3af; font-size: 14px;">
+            💡 <strong>推荐：</strong>点击"直接执行脚本"会在新标签页自动运行<br>
+            或者复制脚本代码到小红书页面的控制台手动执行
+        </p>
+    </div>
+    
+    <!-- 操作配置 -->
+    <div class="card">
+        <h3>🎯 操作配置</h3>
+        <div class="checkbox-group">
+            <label>
+                <input type="checkbox" id="enableLike" checked> 👍 点赞
+            </label>
+            <label>
+                <input type="checkbox" id="enableFollow" checked> 👥 关注
+            </label>
+            <label>
+                <input type="checkbox" id="enableComment" checked> 💬 评论
+            </label>
+        </div>
+        
+        <div class="config-row">
+            <div class="config-item">
+                <label>最大操作数</label>
+                <input type="number" id="maxActions" value="20" min="1" max="100">
+            </div>
+            <div class="config-item">
+                <label>点赞概率 (%)</label>
+                <input type="number" id="likeProb" value="80" min="0" max="100">
+            </div>
+            <div class="config-item">
+                <label>关注概率 (%)</label>
+                <input type="number" id="followProb" value="50" min="0" max="100">
+            </div>
+            <div class="config-item">
+                <label>评论概率 (%)</label>
+                <input type="number" id="commentProb" value="30" min="0" max="100">
+            </div>
+        </div>
+    </div>
+    
+    <!-- 链接访问 -->
+    <div class="card">
+        <h3>🔗 链接访问模式</h3>
+        <input type="text" id="targetUrl" placeholder="https://www.xiaohongshu.com/explore/..." 
+               style="width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); 
+                      background: rgba(255,255,255,0.05); color: #fff; font-size: 15px; margin: 10px 0;">
+        <button class="btn btn-secondary" onclick="openAndRun()">
+            🌐 访问链接并自动互动
+        </button>
+    </div>
+    
+    <!-- 操作指南 -->
+    <div class="card">
+        <h3>📖 操作指南</h3>
+        <ol class="step-list">
+            <li>在浏览器中打开 <strong>小红书</strong> 并登录账号</li>
+            <li>搜索并浏览到你想要自动互动的内容页面</li>
+            <li>按 <kbd>F12</kbd> 打开开发者工具，切换到 <kbd>Console</kbd> 面板</li>
+            <li>点击上方的 <kbd>📋 复制脚本代码</kbd> 按钮</li>
+            <li>在控制台中粘贴代码，按 <kbd>回车</kbd> 执行</li>
+            <li>查看控制台中的 <span style="color:#10b981;">绿色分组日志</span> 了解进度</li>
+        </ol>
+        
+        <div class="tips">
+            <strong>💡 小提示：</strong>
+            <ul style="margin: 10px 0 0; padding-left: 20px;">
+                <li>页面加载完成后再执行脚本，效果更好</li>
+                <li>可以滚动页面加载更多内容后再执行</li>
+                <li>如需停止刷新页面即可</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- 控制台说明 -->
+    <div class="card">
+        <h3>📕 关于控制台错误</h3>
+        <div class="warning-box">
+            <strong>⚠️ 这是正常的！</strong>
+            <p style="margin: 10px 0 0; color: #d1d5db; font-size: 14px; line-height: 1.6;">
+                执行脚本时，控制台可能会显示小红书网站自身的错误或警告信息（红色或黄色）。<br>
+                这些是网站内部的问题，<strong>与我们的脚本无关，可以安全忽略</strong>。
+            </p>
+        </div>
+        <p style="color: #10b981; font-size: 14px; margin-top: 12px;">
+            ✅ 你只需要关注脚本输出的 <strong>绿色分组日志</strong>，那里会显示：
+        </p>
+        <ul style="color: #9ca3af; font-size: 14px; padding-left: 20px; margin-top: 8px;">
+            <li>📊 配置信息</li>
+            <li>🎯 处理进度</li>
+            <li>📈 完成统计</li>
+        </ul>
+    </div>
+    
+    <!-- 脚本代码 -->
+    <div class="card">
+        <h3>📋 脚本代码 <span style="font-size: 13px; color: #9ca3af; font-weight: normal;">(点击复制)</span></h3>
+        <div class="btn-group">
+            <button class="btn btn-secondary" onclick="copyScript()">
+                📋 一键复制
+            </button>
+            <button class="btn btn-secondary" onclick="loadScript()">
+                🔄 刷新加载
+            </button>
+        </div>
+        <div class="script-area">
+            <textarea id="scriptCode" readonly placeholder="点击"刷新加载"按钮获取脚本代码..."></textarea>
+        </div>
+    </div>
+    
+    <!-- 状态和日志 -->
+    <div class="status" id="status"></div>
+    <div class="log" id="log" style="display:none;"></div>
+    
+    <!-- 统计结果 -->
+    <div class="card" id="resultCard" style="display:none;">
+        <h3>📊 执行结果</h3>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="num" id="statLiked">0</div>
+                <div class="label">👍 点赞</div>
+            </div>
+            <div class="stat-item">
+                <div class="num" id="statFollowed">0</div>
+                <div class="label">👥 关注</div>
+            </div>
+            <div class="stat-item">
+                <div class="num" id="statCommented">0</div>
+                <div class="label">💬 评论</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        
+        function log(msg, type = 'info') {
+            const logEl = document.getElementById('log');
+            const time = new Date().toLocaleTimeString('zh-CN');
+            const colors = {
+                info: '#fff',
+                success: '#10b981',
+                error: '#ef4444',
+                warning: '#f59e0b'
+            };
+            logEl.innerHTML += `<span style="color:${colors[type]||colors.info}">[${time}] ${msg}</span><br>`;
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+        
+        function showStatus(msg, type) {
+            const statusEl = document.getElementById('status');
+            statusEl.className = `status ${type}`;
+            statusEl.innerHTML = msg;
+            statusEl.style.display = 'block';
+        }
+        
+        function hideStatus() {
+            document.getElementById('status').style.display = 'none';
+        }
+        
+        async function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        
+        // 获取当前配置
+        function getConfig() {
+            return {
+                like: document.getElementById('enableLike').checked,
+                follow: document.getElementById('enableFollow').checked,
+                comment: document.getElementById('enableComment').checked,
+                max: parseInt(document.getElementById('maxActions').value) || 20,
+                likeProb: parseInt(document.getElementById('likeProb').value) / 100 || 0.8,
+                followProb: parseInt(document.getElementById('followProb').value) / 100 || 0.5,
+                commentProb: parseInt(document.getElementById('commentProb').value) / 100 || 0.3
+            };
+        }
+        
+        // 直接执行脚本
+        async function runDirect() {
+            isRunning = true;
+            document.getElementById('log').style.display = 'block';
+            document.getElementById('resultCard').style.display = 'none';
+            
+            log('🚀 正在准备自动化脚本...', 'info');
+            
+            // 获取脚本
+            let script = '';
+            try {
+                const response = await fetch('xiaohongshu_simple.js');
+                script = await response.text();
+                
+                // 注入配置
+                const config = getConfig();
+                script = script.replace(
+                    'const CONFIG = {',
+                    `const CONFIG = {\n    like_probability: ${config.likeProb},\n    follow_probability: ${config.followProb},\n    comment_probability: ${config.commentProb},\n    max_actions: ${config.max},`
+                );
+            } catch (e) {
+                log('❌ 加载脚本失败: ' + e.message, 'error');
+                showStatus('❌ 加载脚本失败', 'error');
+                return;
+            }
+            
+            showStatus('🌐 正在打开小红书页面...', 'running');
+            log('📌 将打开小红书，请按以下步骤操作', 'info');
+            
+            // 打开小红书
+            const newTab = window.open('https://www.xiaohongshu.com/', '_blank');
+            
+            if (!newTab) {
+                showStatus('❌ 请允许弹窗！', 'error');
+                log('⚠️ 浏览器阻止了弹窗', 'error');
+                return;
+            }
+            
+            await sleep(2000);
+            
+            // 复制脚本到剪贴板并显示操作说明
+            await navigator.clipboard.writeText(script);
+            log('✅ 脚本已复制到剪贴板', 'success');
+            
+            showStatus('✅ 已打开小红书！请切换到新标签页', 'success');
+            
+            // 显示详细操作步骤
+            log('', 'info');
+            log('📖 操作步骤：', 'warning');
+            log('━━━━━━━━━━━━━━━━━━━━━', 'info');
+            log('1️⃣  切换到新打开的小红书标签页', 'info');
+            log('2️⃣  按 F12 打开开发者工具', 'info');
+            log('3️⃣  点击 Console（控制台）标签', 'info');
+            log('4️⃣  按 Ctrl+V 粘贴脚本', 'info');
+            log('5️⃣  按回车键执行', 'info');
+            log('━━━━━━━━━━━━━━━━━━━━━', 'info');
+            log('', 'info');
+            log('💡 提示：查看控制台中的绿色日志了解进度', 'success');
+            
+            // 弹出操作说明
+            showGuideModal();
+        }
+        
+        // 显示操作引导弹窗
+        function showGuideModal() {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.85);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+                padding: 20px;
+            `;
+            modal.innerHTML = `
+                <div style="
+                    background: linear-gradient(135deg, #1a1a2e, #16213e);
+                    border-radius: 20px;
+                    padding: 32px;
+                    max-width: 500px;
+                    width: 100%;
+                    border: 1px solid rgba(255,255,255,0.1);
+                ">
+                    <h2 style="margin-top:0;text-align:center;display:flex;align-items:center;justify-content:center;gap:10px;">
+                        📕 小红书自动化助手
+                    </h2>
+                    <p style="color:#9ca3af;text-align:center;margin-bottom:24px;">
+                        脚本已复制到剪贴板，请在控制台执行
+                    </p>
+                    <div style="
+                        background: rgba(99, 102, 241, 0.2);
+                        border-radius: 12px;
+                        padding: 20px;
+                        margin-bottom: 20px;
+                    ">
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                            <span style="background:#6366f1;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;">1</span>
+                            <span>切换到新打开的小红书标签页</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                            <span style="background:#6366f1;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;">2</span>
+                            <span>按 <kbd style="background:rgba(255,255,255,0.2);padding:4px 8px;border-radius:4px;">F12</kbd> 打开开发者工具</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                            <span style="background:#6366f1;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;">3</span>
+                            <span>点击 <kbd style="background:rgba(255,255,255,0.2);padding:4px 8px;border-radius:4px;">Console</kbd> 标签</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                            <span style="background:#6366f1;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;">4</span>
+                            <span>按 <kbd style="background:rgba(255,255,255,0.2);padding:4px 8px;border-radius:4px;">Ctrl+V</kbd> 粘贴脚本</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span style="background:#10b981;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;">5</span>
+                            <span style="color:#10b981;">按回车键执行 → 开始自动互动</span>
+                        </div>
+                    </div>
+                    <button onclick="this.closest('div').parentElement.remove()" 
+                            style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:600;font-size:16px;cursor:pointer;">
+                        我知道了
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        // 复制并引导
+        function copyAndGuide() {
+            loadScript();
+            setTimeout(() => {
+                copyScript();
+                showStatus('✅ 脚本已复制！请到小红书页面控制台粘贴执行', 'success');
+            }, 500);
+        }
+        
+        // 显示脚本弹窗
+        function showScriptModal(script) {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+                padding: 20px;
+            `;
+            modal.innerHTML = `
+                <div style="
+                    background: #1a1a2e;
+                    border-radius: 16px;
+                    padding: 24px;
+                    max-width: 600px;
+                    width: 100%;
+                    max-height: 80vh;
+                    overflow-y: auto;
+                ">
+                    <h3 style="margin-top:0;">📋 复制以下脚本</h3>
+                    <p style="color:#9ca3af;margin-bottom:16px;">到小红书页面的控制台 (F12 → Console) 粘贴执行</p>
+                    <textarea style="
+                        width:100%;
+                        height:200px;
+                        background:rgba(0,0,0,0.3);
+                        color:#10b981;
+                        border:1px solid rgba(255,255,255,0.2);
+                        border-radius:8px;
+                        padding:12px;
+                        font-family:monospace;
+                        font-size:12px;
+                    ">${script}</textarea>
+                    <div style="display:flex;gap:10px;margin-top:16px;">
+                        <button onclick="navigator.clipboard.writeText(this.previousElementSibling.value);this.innerText='✅ 已复制';" 
+                                style="flex:1;padding:12px;border:none;border-radius:8px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;cursor:pointer;">
+                            📋 复制到剪贴板
+                        </button>
+                        <button onclick="this.closest('div').parentElement.remove()"
+                                style="padding:12px 24px;border:1px solid rgba(255,255,255,0.2);border-radius:8px;background:transparent;color:#fff;cursor:pointer;">
+                            关闭
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.remove();
+            });
+        }
+        
+        // 打开链接并执行
+        async function openAndRun() {
+            const url = document.getElementById('targetUrl').value.trim();
+            
+            if (!url) {
+                alert('请先粘贴小红书链接！');
+                return;
+            }
+            
+            if (!url.includes('xiaohongshu.com')) {
+                alert('请输入有效的小红书链接！');
+                return;
+            }
+            
+            isRunning = true;
+            document.getElementById('log').style.display = 'block';
+            document.getElementById('resultCard').style.display = 'none';
+            
+            showStatus('🚀 正在打开小红书页面...', 'running');
+            log('目标链接: ' + url);
+            
+            const newTab = window.open(url, '_blank');
+            
+            if (!newTab) {
+                showStatus('❌ 请允许弹窗！', 'error');
+                log('⚠️ 浏览器阻止了弹窗', 'error');
+                return;
+            }
+            
+            await sleep(3000);
+            log('📌 请在新标签页按 F12 打开控制台查看进度');
+            showStatus('✅ 页面已打开，请查看新标签页控制台', 'success');
+        }
+        
+        // 加载脚本代码
+        async function loadScript() {
+            try {
+                const response = await fetch('xiaohongshu_simple.js');
+                if (response.ok) {
+                    const script = await response.text();
+                    document.getElementById('scriptCode').value = script;
+                    log('📋 脚本已加载', 'success');
+                }
+            } catch (e) {
+                log('⚠️ 加载失败: ' + e.message, 'error');
+            }
+        }
+        
+        // 复制脚本
+        function copyScript() {
+            const script = document.getElementById('scriptCode').value;
+            if (!script) {
+                loadScript().then(copyScript);
+                return;
+            }
+            
+            navigator.clipboard.writeText(script).then(() => {
+                showStatus('✅ 脚本已复制到剪贴板！', 'success');
+                log('📋 脚本已复制', 'success');
+            }).catch(() => {
+                const textarea = document.getElementById('scriptCode');
+                textarea.select();
+                document.execCommand('copy');
+                showStatus('✅ 脚本已复制到剪贴板！', 'success');
+            });
+        }
+        
+        // 监听来自其他窗口的消息
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'XIAOHONGSHU_AUTO_RESULT') {
+                const result = event.data.result;
+                log(`🎉 完成！点赞: ${result.liked} | 关注: ${result.followed} | 评论: ${result.commented}`, 'success');
+                showStatus(`🎉 完成！点赞: ${result.liked} | 关注: ${result.followed} | 评论: ${result.commented}`, 'success');
+                
+                // 显示统计卡片
+                document.getElementById('resultCard').style.display = 'block';
+                document.getElementById('statLiked').textContent = result.liked;
+                document.getElementById('statFollowed').textContent = result.followed;
+                document.getElementById('statCommented').textContent = result.commented;
+            }
+        });
+        
+        // 停止自动化
+        function stopAutomation() {
+            isRunning = false;
+            showStatus('⏹️ 已停止', 'error');
+            log('⏹️ 用户停止', 'error');
+        }
+        
+        // 页面加载时获取脚本
+        loadScript();
+    </script>
+</body>
+</html>

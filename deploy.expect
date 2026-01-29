@@ -1,0 +1,35 @@
+#!/usr/bin/env expect
+# SSH 部署脚本
+
+set timeout 30
+set password "Ceshi12345"
+set host "8.136.4.213"
+set user "root"
+
+# 上传文件
+spawn scp -o StrictHostKeyChecking=no /home/cz/clawd/canvas/dashboard.html $user@$host:/tmp/
+expect {
+    "password:" {
+        send "$password\r"
+        exp_continue
+    }
+    eof {
+        catch wait result
+        exit [lindex $result 3]
+    }
+}
+
+# 创建目录并移动文件
+spawn ssh -o StrictHostKeyChecking=no $user@$host "mkdir -p /var/www/html/dashboard && mv /tmp/dashboard.html /var/www/html/dashboard/ && ls -la /var/www/html/dashboard/"
+expect {
+    "password:" {
+        send "$password\r"
+        exp_continue
+    }
+    eof {
+        catch wait result
+        exit [lindex $result 3]
+    }
+}
+
+puts "部署完成"
