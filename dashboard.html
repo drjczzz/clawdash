@@ -1,0 +1,1249 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>小年年任务仪表盘</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { 
+    height: 100%; 
+    margin: 0; 
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #fff; 
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif; 
+  }
+  .wrap { 
+    min-height: 100%; 
+    display: flex; 
+    flex-direction: column; 
+    padding: 20px; 
+  }
+  
+  /* 头部 */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 16px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+  }
+  .header h1 { 
+    margin: 0; 
+    font-size: 24px; 
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .header-info {
+    font-size: 13px;
+    opacity: 0.7;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+  }
+  .sync-status {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  .sync-status.ok { background: rgba(16, 185, 129, 0.3); color: #10b981; }
+  .sync-status.syncing { background: rgba(245, 158, 11, 0.3); color: #f59e0b; }
+  .header-actions { display: flex; gap: 10px; }
+  .header-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+  .header-btn:hover { background: rgba(255,255,255,0.2); }
+  
+  /* 主内容区 */
+  .main {
+    display: flex;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+  
+  /* 左侧列表区 */
+  .list-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    overflow-y: auto;
+    padding-right: 5px;
+  }
+  .task-section {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.08);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .section-title { display: flex; align-items: center; gap: 8px; }
+  .section-count { 
+    background: rgba(255,255,255,0.15); 
+    padding: 2px 8px; 
+    border-radius: 10px; 
+    font-size: 12px;
+  }
+  .task-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.2s;
+  }
+  .task-item:last-child { border-bottom: none; }
+  .task-item:hover { background: rgba(255,255,255,0.08); }
+  .task-item.active { background: rgba(99, 102, 241, 0.3); }
+  .task-item.completed { opacity: 0.5; text-decoration: line-through; }
+  .task-item.pending-approval { border-left: 3px solid #f59e0b; }
+  .task-no {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .task-content { flex: 1; }
+  .task-title { font-weight: 500; margin-bottom: 4px; }
+  .task-meta { font-size: 12px; opacity: 0.7; }
+  .task-emoji { font-size: 18px; }
+  
+  /* 右侧详情区 */
+  .detail-panel {
+    flex: 1.2;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .detail-header {
+    padding: 16px 20px;
+    background: rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .detail-title { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .detail-meta {
+    display: flex;
+    gap: 15px;
+    font-size: 13px;
+    opacity: 0.7;
+  }
+  .detail-content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
+  .detail-empty {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.5;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .detail-empty span { font-size: 48px; }
+  
+  /* 链接区域 */
+  .links-section {
+    padding: 16px 20px;
+    background: rgba(16, 185, 129, 0.1);
+    border-top: 1px solid rgba(16, 185, 129, 0.3);
+    display: none;
+  }
+  .links-section.show { display: block; }
+  .links-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #10b981;
+  }
+  .link-item {
+    display: block;
+    padding: 6px 0;
+    color: #60a5fa;
+    text-decoration: none;
+    font-size: 13px;
+    word-break: break-all;
+  }
+  .link-item:hover { text-decoration: underline; }
+  
+  /* 进度区域 */
+  .progress-section {
+    padding: 16px 20px;
+    background: rgba(99, 102, 241, 0.1);
+    border-top: 1px solid rgba(99, 102, 241, 0.3);
+  }
+  .progress-title {
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .progress-current {
+    background: rgba(99, 102, 241, 0.2);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .progress-current-label { font-size: 12px; opacity: 0.7; margin-bottom: 6px; }
+  .progress-current-value { font-weight: 500; }
+  .progress-history {
+    font-size: 13px;
+  }
+  .progress-history-label { font-size: 12px; opacity: 0.7; margin-bottom: 8px; }
+  .progress-history-item {
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    gap: 10px;
+  }
+  .progress-history-item:last-child { border-bottom: none; }
+  .progress-date { opacity: 0.6; white-space: nowrap; }
+  .progress-desc { opacity: 0.9; }
+  
+  /* 审批区域 */
+  .approval-section {
+    padding: 16px 20px;
+    background: rgba(245, 158, 11, 0.1);
+    border-top: 1px solid rgba(245, 158, 11, 0.3);
+    display: none;
+  }
+  .approval-section.show { display: block; }
+  .approval-title {
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #f59e0b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .approval-buttons { display: flex; gap: 10px; }
+  .approve-btn {
+    background: #10b981;
+    border: none;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .approve-btn:hover { background: #059669; }
+  .reject-btn {
+    background: #ef4444;
+    border: none;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .reject-btn:hover { background: #dc2626; }
+  
+  /* 移动任务区域 */
+  .move-section {
+    padding: 12px 20px;
+    background: rgba(139, 92, 246, 0.1);
+    border-top: 1px solid rgba(139, 92, 246, 0.3);
+    display: none;
+  }
+  .move-section.show { display: block; }
+  .move-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .move-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+  .move-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .move-btn:hover { background: rgba(255,255,255,0.2); }
+  .move-btn.active { background: #6366f1; border-color: #6366f1; }
+  .move-btn.completed-btn {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: #10b981;
+  }
+  .move-btn.completed-btn:hover { background: rgba(16, 185, 129, 0.4); }
+  
+  /* 删除任务区域 */
+  .delete-section {
+    padding: 12px 20px;
+    background: rgba(239, 68, 68, 0.1);
+    border-top: 1px solid rgba(239, 68, 68, 0.3);
+    display: none;
+  }
+  .delete-section.show { display: block; }
+  .delete-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ef4444;
+  }
+  .delete-btn {
+    background: rgba(239, 68, 68, 0.3);
+    border: 1px solid #ef4444;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    width: 100%;
+  }
+  .delete-btn:hover { background: rgba(239, 68, 68, 0.5); }
+  
+  /* 确认弹窗 */
+  .confirm-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .confirm-modal.show { display: flex; }
+  .confirm-dialog {
+    background: #1e293b;
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+  }
+  .confirm-icon { font-size: 48px; margin-bottom: 16px; }
+  .confirm-title { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+  .confirm-message { font-size: 14px; opacity: 0.8; margin-bottom: 20px; line-height: 1.6; }
+  .confirm-buttons { display: flex; gap: 12px; justify-content: center; }
+  .confirm-cancel {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .confirm-cancel:hover { background: rgba(255,255,255,0.2); }
+  .confirm-ok {
+    background: #ef4444;
+    border: none;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .confirm-ok:hover { background: #dc2626; }
+  
+  /* 底部添加区 */
+  .add-panel {
+    margin-top: 20px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 16px 20px;
+  }
+  .add-title {
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .add-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .form-row-full { grid-column: span 2; }
+  .form-row { display: flex; gap: 12px; align-items: center; }
+  
+  input, textarea, select {
+    width: 100%;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s;
+  }
+  input:focus, textarea:focus, select:focus {
+    background: rgba(255,255,255,0.15);
+    border-color: rgba(255,255,255,0.3);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  .form-label {
+    font-size: 13px;
+    opacity: 0.8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  
+  .type-selector {
+    display: flex;
+    gap: 8px;
+  }
+  .type-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .type-btn.active {
+    background: rgba(99, 102, 241, 0.5);
+    border-color: #6366f1;
+  }
+  .type-btn:hover { background: rgba(255,255,255,0.15); }
+  .type-btn.creative-mode {
+    border-color: #8b5cf6;
+    background: rgba(139, 92, 246, 0.2);
+  }
+  
+  .submit-btn {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 12px;
+  }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4); }
+  
+  /* 滚动条 */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+  
+  /* 消息提示 */
+  .message-toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    z-index: 2000;
+    display: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .message-toast.success { background: rgba(16, 185, 129, 0.9); color: #fff; }
+  .message-toast.error { background: rgba(239, 68, 68, 0.9); color: #fff; }
+  .message-toast.warning { background: rgba(245, 158, 11, 0.9); color: #fff; }
+  .message-toast.info { background: rgba(99, 102, 241, 0.9); color: #fff; }
+  
+  /* ===== 移动端响应式布局 ===== */
+  @media screen and (max-width: 768px) {
+    .wrap {
+      padding: 10px;
+    }
+    
+    .header {
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px 15px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 20px;
+    }
+    .header-info {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    /* 核心修复：主内容区改为垂直布局 */
+    .main {
+      flex-direction: column;
+      min-height: auto;
+      overflow: visible;
+    }
+    
+    /* 左侧任务列表改为自适应高度 */
+    .list-panel {
+      flex: none;
+      max-height: none;
+      overflow-y: visible;
+      padding-right: 0;
+    }
+    
+    /* 右侧详情面板 */
+    .detail-panel {
+      flex: none;
+      min-height: 300px;
+    }
+    
+    .task-item {
+      padding: 10px 12px;
+    }
+    .task-no {
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+    .task-title {
+      font-size: 14px;
+    }
+    
+    /* 添加表单改为单列 */
+    .add-form {
+      grid-template-columns: 1fr;
+    }
+    .form-row-full {
+      grid-column: span 1;
+    }
+    .type-selector {
+      flex-wrap: wrap;
+    }
+    .type-btn {
+      flex: 1 1 calc(50% - 4px);
+      min-width: 80px;
+    }
+    
+    /* 移动/删除按钮区域 */
+    .move-buttons {
+      flex-wrap: wrap;
+    }
+    .move-btn {
+      flex: 1 1 calc(50% - 4px);
+      min-width: 80px;
+      text-align: center;
+    }
+  }
+  
+  /* 超小屏幕（手机竖屏） */
+  @media screen and (max-width: 480px) {
+    .header h1 {
+      font-size: 18px;
+    }
+    .header-actions {
+      width: 100%;
+    }
+    .header-btn {
+      flex: 1;
+      text-align: center;
+    }
+    
+    .section-header {
+      padding: 10px 12px;
+    }
+    
+    .detail-header {
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .detail-title {
+      font-size: 16px;
+    }
+  }
+</style>
+<div class="wrap">
+  <!-- 头部 -->
+  <div class="header">
+    <h1>🐉 小年年任务仪表盘</h1>
+    <div class="header-info">
+      <span id="last-sync">未同步</span>
+      <span class="sync-status ok" id="sync-status">● 正常</span>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" id="btn-refresh">🔄 刷新</button>
+    </div>
+  </div>
+  
+  <!-- 消息提示 -->
+  <div class="message-toast" id="status"></div>
+  
+  <!-- 主内容 -->
+  <div class="main">
+    <!-- 左侧任务列表 -->
+    <div class="list-panel" id="task-list">
+      <div style="padding: 40px; text-align: center; opacity: 0.7;">
+        <span style="font-size: 48px;">⏳</span>
+        <p>正在加载任务数据...</p>
+        <p style="font-size: 13px; opacity: 0.5;">请通过小年年发送消息更新任务</p>
+      </div>
+    </div>
+    
+    <!-- 右侧详情 -->
+    <div class="detail-panel">
+      <div class="detail-header">
+        <div class="detail-title" id="detail-title">📄 任务详情</div>
+        <div class="detail-meta" id="detail-meta"></div>
+      </div>
+      <div class="detail-content" id="detail-content">
+        <div class="detail-empty">
+          <span>👈</span>
+          <p>点击左侧任务查看详情</p>
+        </div>
+      </div>
+      
+      <!-- 链接区域 -->
+      <div class="links-section" id="links-section">
+        <div class="links-title">🔗 相关链接</div>
+        <div id="links-list"></div>
+      </div>
+      
+      <!-- 进度区域 -->
+      <div class="progress-section" id="progress-section" style="display:none;">
+        <div class="progress-title">📊 任务进度</div>
+        <div class="progress-current">
+          <div class="progress-current-label">当前状态</div>
+          <div class="progress-current-value" id="progress-current">-</div>
+        </div>
+        <div class="progress-history">
+          <div class="progress-history-label">历史记录</div>
+          <div id="progress-history-list"></div>
+        </div>
+      </div>
+      
+      <!-- 移动任务区域 -->
+      <div class="move-section" id="move-section">
+        <div class="move-title">📤 移动任务到其他类别</div>
+        <div class="move-buttons">
+          <button class="move-btn" data-move="important">⭐ 重要</button>
+          <button class="move-btn" data-move="daily">📋 日常</button>
+          <button class="move-btn" data-move="creative">💡 创意</button>
+          <button class="move-btn completed-btn" data-move="completed">✅ 已完成</button>
+        </div>
+      </div>
+      
+      <!-- 恢复任务区域（已完成任务专用） -->
+      <div class="move-section" id="restore-section">
+        <div class="move-title" style="color: #10b981;">🔄 恢复任务到进行中</div>
+        <div class="move-buttons">
+          <button class="move-btn" data-move="important">⭐ 重要</button>
+          <button class="move-btn" data-move="daily">📋 日常</button>
+          <button class="move-btn" data-move="creative">💡 创意</button>
+        </div>
+      </div>
+      
+      <!-- 删除任务区域 -->
+      <div class="delete-section" id="delete-section">
+        <div class="delete-title">🗑️ 删除任务</div>
+        <button class="delete-btn" id="btn-delete">🗑️ 删除此任务</button>
+      </div>
+      
+      <!-- 审批区域 -->
+      <div class="approval-section" id="approval-section">
+        <div class="approval-title">⚠️ 需要老板审批</div>
+        <p style="font-size: 13px; margin-bottom: 12px; opacity: 0.8;">
+          此任务需要审批后才能执行。老板，请确认是否批准？
+        </p>
+        <div class="approval-buttons">
+          <button class="approve-btn" id="btn-approve">✅ 批准执行</button>
+          <button class="reject-btn" id="btn-reject">❌ 驳回</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 底部添加区 -->
+  <div class="add-panel">
+    <div class="add-title">➕ 添加新任务</div>
+    <div class="add-form">
+      <div class="form-row-full">
+        <div class="form-label">📝 任务标题</div>
+        <input type="text" id="input-title" placeholder="输入任务标题...">
+      </div>
+      <div class="form-row">
+        <div style="flex:1">
+          <div class="form-label">🏷️ 任务类型</div>
+          <div class="type-selector" id="type-selector">
+            <button class="type-btn active" data-type="important">⭐ 重要</button>
+            <button class="type-btn" data-type="daily">📋 日常</button>
+            <button class="type-btn creative-mode" data-type="creative">💡 创意</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-row-full">
+        <div class="form-label">💬 任务内容</div>
+        <textarea id="input-content" placeholder="输入任务详细内容..."></textarea>
+      </div>
+      <button class="submit-btn" id="btn-add">✨ 添加任务</button>
+    </div>
+  </div>
+  
+  <!-- 确认删除弹窗 -->
+  <div class="confirm-modal" id="confirm-modal">
+    <div class="confirm-dialog">
+      <div class="confirm-icon">⚠️</div>
+      <div class="confirm-title">确认删除</div>
+      <div class="confirm-message" id="confirm-message">确定要删除这个任务吗？此操作无法撤销。</div>
+      <div class="confirm-buttons">
+        <button class="confirm-cancel" id="confirm-cancel">取消</button>
+        <button class="confirm-ok" id="confirm-ok">删除</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const taskListEl = document.getElementById("task-list");
+  const detailTitleEl = document.getElementById("detail-title");
+  const detailMetaEl = document.getElementById("detail-meta");
+  const detailContentEl = document.getElementById("detail-content");
+  const typeSelectorEl = document.getElementById("type-selector");
+  const moveSectionEl = document.getElementById("move-section");
+  const approvalSectionEl = document.getElementById("approval-section");
+  const progressSectionEl = document.getElementById("progress-section");
+  const linksSectionEl = document.getElementById("links-section");
+  const lastSyncEl = document.getElementById("last-sync");
+  const syncStatusEl = document.getElementById("sync-status");
+  
+  let tasksData = null;
+  let selectedTask = null;
+  let selectedCategory = "important";
+  
+  // 页面消息提示（替代 alert）
+  function showMessage(msg, type = 'success') {
+    const statusEl = document.getElementById('status');
+    statusEl.textContent = msg;
+    statusEl.className = `message-toast ${type}`;
+    statusEl.style.display = 'block';
+    
+    // 5秒后自动隐藏
+    if (statusEl._timeout) clearTimeout(statusEl._timeout);
+    statusEl._timeout = setTimeout(() => {
+      statusEl.style.display = 'none';
+    }, 5000);
+  }
+  
+  // 渲染任务列表
+  function renderList() {
+    if (!tasksData || !tasksData.tasks) {
+      taskListEl.innerHTML = `
+        <div style="padding: 40px; text-align: center; opacity: 0.7;">
+          <span style="font-size: 48px;">📭</span>
+          <p>暂无任务数据</p>
+          <p style="font-size: 13px; opacity: 0.5;">请通过小年年发送消息更新任务</p>
+        </div>
+      `;
+      return;
+    }
+    
+    const categories = [
+      { key: "important", emoji: "⭐", label: "重要任务", color: "#f59e0b" },
+      { key: "daily", emoji: "📋", label: "日常任务", color: "#3b82f6" },
+      { key: "creative", emoji: "💡", label: "创意型任务", color: "#8b5cf6" },
+      { key: "completed", emoji: "✅", label: "已完成任务", color: "#10b981" }
+    ];
+    
+    let html = "";
+    categories.forEach(cat => {
+      let tasks;
+      if (cat.key === "completed") {
+        // 已完成任务：从所有分类中收集 completed: true 的任务
+        tasks = [];
+        ["important", "daily", "creative"].forEach(catKey => {
+          const catTasks = tasksData.tasks[catKey] || [];
+          tasks = tasks.concat(catTasks.filter(t => t.completed));
+        });
+        // 按完成时间倒序
+        tasks.sort((a, b) => new Date(b.updated || b.created) - new Date(a.updated || a.created));
+      } else {
+        // 其他分类只显示未完成的任务
+        tasks = (tasksData.tasks[cat.key] || []).filter(t => !t.completed);
+      }
+      const displayCount = tasks.length;
+      html += `
+        <div class="task-section" data-category="${cat.key}">
+          <div class="section-header" style="border-left: 3px solid ${cat.color};">
+            <div class="section-title">${cat.emoji} ${cat.label}</div>
+            <div class="section-count">${displayCount}</div>
+          </div>
+          ${tasks.length === 0 ? '<div style="padding: 20px; text-align: center; opacity: 0.5;">暂无任务</div>' : 
+            tasks.map(task => `
+            <div class="task-item ${task.completed ? "completed" : ""} ${selectedTask?.id === task.id ? "active" : ""} ${task.pendingApproval ? "pending-approval" : ""}" 
+                 data-id="${task.id}" data-category="${cat.key}">
+              <div class="task-no">${task.taskNo || '新任务'}</div>
+              <div class="task-content">
+                <div class="task-title">${escapeHtml(task.title)}</div>
+                <div class="task-meta">${task.progress?.current || (task.completed ? '已完成' : '进行中')}</div>
+              </div>
+              <span class="task-emoji">${task.emoji || "📌"}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    });
+    taskListEl.innerHTML = html;
+    
+    // 绑定点击事件
+    taskListEl.querySelectorAll(".task-item").forEach(item => {
+      item.onclick = () => selectTask(item.dataset.id, item.dataset.category);
+    });
+  }
+  
+  // 选择任务显示详情
+  function selectTask(id, category) {
+    const tasks = tasksData?.tasks?.[category] || [];
+    selectedTask = tasks.find(t => t.id === id);
+    if (selectedTask) {
+      detailTitleEl.innerHTML = `${selectedTask.emoji || "📌"} ${escapeHtml(selectedTask.title)}`;
+      detailMetaEl.innerHTML = `
+        <span>🏷️ ${selectedTask.taskNo || '新任务'}</span>
+        <span>📅 ${selectedTask.created}</span>
+      `;
+      
+      detailContentEl.innerHTML = escapeHtml(selectedTask.content || "无详细内容");
+      
+      // 显示链接区域
+      if (selectedTask.links && selectedTask.links.length > 0) {
+        linksSectionEl.classList.add("show");
+        document.getElementById("links-list").innerHTML = selectedTask.links.map(link => {
+          const isFile = link.startsWith('/') || link.startsWith('file://');
+          const display = isFile ? link.split('/').pop() : link;
+          return `<a href="${link}" class="link-item" target="_blank">${isFile ? '📄 ' : '🔗 '}${display}</a>`;
+        }).join('');
+      } else {
+        linksSectionEl.classList.remove("show");
+      }
+      
+      // 显示进度区域
+      if (selectedTask.progress) {
+        progressSectionEl.style.display = 'block';
+        document.getElementById('progress-current').textContent = selectedTask.progress.current;
+        
+        const historyList = document.getElementById('progress-history-list');
+        if (selectedTask.progress.history && selectedTask.progress.history.length > 0) {
+          historyList.innerHTML = selectedTask.progress.history.map(h => {
+            const match = h.match(/^(\d{4}-\d{2}-\d{2})\s+(.+)$/);
+            if (match) {
+              return `<div class="progress-history-item"><span class="progress-date">${match[1]}</span><span class="progress-desc">${match[2]}</span></div>`;
+            }
+            return `<div class="progress-history-item"><span class="progress-desc">${h}</span></div>`;
+          }).join('');
+        } else {
+          historyList.innerHTML = '<div style="opacity: 0.5; font-size: 13px;">暂无历史记录</div>';
+        }
+      } else {
+        progressSectionEl.style.display = 'none';
+      }
+      
+      // 显示移动区域（已完成任务不显示）
+      const restoreSectionEl = document.getElementById("restore-section");
+      const deleteSectionEl = document.getElementById("delete-section");
+      
+      if (category === "completed") {
+        // 已完成任务：显示恢复区域和删除区域
+        restoreSectionEl.classList.add("show");
+        moveSectionEl.classList.remove("show");
+        deleteSectionEl.classList.add("show");
+      } else if (!selectedTask.completed) {
+        // 未完成任务：显示移动区域和删除区域（包括创意任务）
+        moveSectionEl.classList.add("show");
+        restoreSectionEl.classList.remove("show");
+        deleteSectionEl.classList.add("show");
+        moveSectionEl.querySelectorAll(".move-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.move === category);
+        });
+      } else {
+        moveSectionEl.classList.remove("show");
+        restoreSectionEl.classList.remove("show");
+        deleteSectionEl.classList.remove("show");
+      }
+      
+      // 显示审批区域
+      if (selectedTask.pendingApproval) {
+        approvalSectionEl.classList.add("show");
+      } else {
+        approvalSectionEl.classList.remove("show");
+      }
+      
+      renderList();
+    }
+  }
+  
+  // 移动任务到其他类别
+  async function moveTask(targetCategory) {
+    if (!selectedTask || !tasksData) {
+      showMessage('移动任务失败: 未选中任务', 'error');
+      return;
+    }
+
+    const loadingText = '⏳ 移动任务中...';
+    const originalContent = detailTitleEl.innerHTML;
+    detailTitleEl.innerHTML = loadingText;
+
+    try {
+      // 找到任务所在分类并移除任务
+      let sourceCategory = null;
+      for (const cat of ["important", "daily", "creative"]) {
+        const tasks = tasksData.tasks[cat] || [];
+        const idx = tasks.findIndex(t => t.id === selectedTask.id);
+        if (idx !== -1) {
+          sourceCategory = cat;
+          tasks.splice(idx, 1);
+          break;
+        }
+      }
+
+      if (!sourceCategory) {
+        detailTitleEl.innerHTML = originalContent;
+        showMessage('移动任务失败: 找不到任务', 'error');
+        return;
+      }
+
+      // 更新任务属性
+      const taskData = { ...selectedTask };
+      if (targetCategory === 'completed') {
+        taskData.completed = true;
+      } else {
+        taskData.completed = false;
+        taskData.category = targetCategory;
+      }
+
+      // 添加到目标分类
+      if (!tasksData.tasks[targetCategory]) {
+        tasksData.tasks[targetCategory] = [];
+      }
+      tasksData.tasks[targetCategory].push(taskData);
+
+      // 保存到服务器
+      const saveData = {
+        taskCounter: tasksData.taskCounter || 8,
+        tasks: tasksData.tasks,
+        lastUpdated: new Date().toISOString()
+      };
+      
+      const saveBody = JSON.stringify(saveData);
+      console.log('=== 移动任务保存 ===');
+      console.log('数据大小:', saveBody.length, '字符');
+
+      let response;
+      try {
+        response = await fetch(getApiUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: saveBody
+        });
+      } catch (e) {
+        console.error('❌ 网络错误:', e);
+        showMessage('网络错误: ' + e.message, 'error');
+        detailTitleEl.innerHTML = originalContent;
+        return;
+      }
+
+      console.log('响应状态:', response.status);
+      const responseText = await response.text();
+      console.log('响应内容:', responseText);
+
+      if (response.ok) {
+        // 重新加载任务数据
+        await loadTasks();
+        showMessage('✅ 任务已移动');
+      } else {
+        detailTitleEl.innerHTML = originalContent;
+        showMessage('移动失败: ' + (responseText || '服务器错误'), 'error');
+      }
+    } catch(e) {
+      console.error('❌ 移动任务异常:', e);
+      detailTitleEl.innerHTML = originalContent;
+      showMessage('错误: ' + e.message, 'error');
+    }
+  }
+  
+  // 删除任务
+  async function deleteTask() {
+    if (!selectedTask || !tasksData) {
+      showMessage('删除任务失败: 未选中任务', 'error');
+      return;
+    }
+
+    const loadingText = '⏳ 删除任务中...';
+    const originalContent = detailTitleEl.innerHTML;
+    detailTitleEl.innerHTML = loadingText;
+
+    try {
+      // 从 tasksData 中删除任务
+      let found = false;
+      for (const cat of ["important", "daily", "creative"]) {
+        const tasks = tasksData.tasks[cat] || [];
+        const idx = tasks.findIndex(t => t.id === selectedTask.id);
+        if (idx !== -1) {
+          tasks.splice(idx, 1);
+          found = true;
+          break;
+        }
+      }
+
+      if (!found) {
+        detailTitleEl.innerHTML = originalContent;
+        showMessage('删除任务失败: 找不到任务', 'error');
+        return;
+      }
+
+      // 保存到服务器
+      const saveData = {
+        taskCounter: tasksData.taskCounter || 8,
+        tasks: tasksData.tasks,
+        lastUpdated: new Date().toISOString()
+      };
+      
+      const saveBody = JSON.stringify(saveData);
+      console.log('=== 删除任务保存 ===');
+      console.log('数据大小:', saveBody.length, '字符');
+
+      let response;
+      try {
+        response = await fetch(getApiUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: saveBody
+        });
+      } catch (e) {
+        console.error('❌ 网络错误:', e);
+        showMessage('网络错误: ' + e.message, 'error');
+        detailTitleEl.innerHTML = originalContent;
+        return;
+      }
+
+      console.log('响应状态:', response.status);
+      const responseText = await response.text();
+      console.log('响应内容:', responseText);
+
+      if (response.ok) {
+        // 清空详情
+        detailTitleEl.innerHTML = '📄 任务详情';
+        detailMetaEl.innerHTML = '';
+        detailContentEl.innerHTML = '<div class="detail-empty"><span>👈</span><p>点击左侧任务查看详情</p></div>';
+        document.getElementById('links-list').innerHTML = '';
+        linksSectionEl.classList.remove('show');
+        progressSectionEl.style.display = 'none';
+        moveSectionEl.classList.remove('show');
+        document.getElementById('restore-section').classList.remove('show');
+        document.getElementById('delete-section').classList.remove('show');
+        approvalSectionEl.classList.remove('show');
+
+        // 重新加载任务数据
+        selectedTask = null;
+        await loadTasks();
+        showMessage('✅ 任务已删除');
+      } else {
+        detailTitleEl.innerHTML = originalContent;
+        showMessage('删除失败: ' + (responseText || '服务器错误'), 'error');
+      }
+    } catch(e) {
+      console.error('❌ 删除任务异常:', e);
+      detailTitleEl.innerHTML = originalContent;
+      showMessage('错误: ' + e.message, 'error');
+    }
+  }
+  
+  // 确认删除弹窗
+  function showDeleteConfirm() {
+    document.getElementById('confirm-modal').classList.add('show');
+  }
+  
+  function hideDeleteConfirm() {
+    document.getElementById('confirm-modal').classList.remove('show');
+  }
+  
+  // 获取 API 端点（动态检测当前环境）
+  function getApiUrl() {
+    const currentHost = window.location.hostname;
+    const apiHost = currentHost === 'localhost' ? 'localhost' : '8.136.4.213';
+    return `http://${apiHost}:3456/api/tasks`;
+  }
+  
+  // 加载任务数据（支持多种方式）
+  async function loadTasks() {
+    syncStatusEl.className = "sync-status syncing";
+    syncStatusEl.textContent = "● 同步中...";
+    
+    // 方式1：从 API 获取任务数据
+    try {
+      const apiUrl = getApiUrl();
+      const response = await fetch(apiUrl);
+      if (response.ok) {
+        const data = await response.json();
+        if (data.tasks) {
+          tasksData = data;
+          updateSyncStatus();
+          renderList();
+          return;
+        }
+      }
+    } catch(e) {
+      console.log("Fetch from API failed, trying other methods...");
+    }
+    
+    // 方式2：通过 Clawdbot API
+    if (typeof window.clawdbotSendUserAction === "function") {
+      window.clawdbotSendUserAction({
+        name: "loadTasks",
+        surfaceId: "main",
+        sourceComponentId: "dashboard.load"
+      });
+    }
+    
+    // 方式3：检查 localStorage 是否有缓存
+    const saved = localStorage.getItem("clawdbot_tasks");
+    if (saved) {
+      try {
+        tasksData = JSON.parse(saved);
+        updateSyncStatus();
+        renderList();
+        return;
+      } catch(e) {}
+    }
+    
+    // 无法获取数据，显示提示
+    syncStatusEl.className = "sync-status";
+    syncStatusEl.textContent = "⚠️ 请刷新";
+    taskListEl.innerHTML = `
+      <div style="padding: 40px; text-align: center; opacity: 0.7;">
+        <span style="font-size: 48px;">📡</span>
+        <p>正在连接服务器...</p>
+        <p style="font-size: 13px; opacity: 0.5;">如果是本地访问，请通过小年年查看任务</p>
+        <button onclick="location.reload()" style="margin-top: 20px; padding: 10px 20px; background: #6366f1; border: none; color: #fff; border-radius: 8px; cursor: pointer;">🔄 刷新页面</button>
+      </div>
+    `;
+  }
+  
+  // 请求更新任务数据（旧版兼容）
+  function requestTasksUpdate() {
+    loadTasks();
+  }
+  
+  // 接收任务数据（来自 Clawdbot 或 postMessage）
+  window.addEventListener("message", (ev) => {
+    try {
+      const data = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data;
+      
+      if (data.type === "tasksUpdated" && data.tasks) {
+        // 更新任务数据
+        tasksData = data.tasks;
+        
+        // 保存到 localStorage
+        localStorage.setItem("clawdbot_tasks", JSON.stringify(tasksData));
+        
+        updateSyncStatus();
+        renderList();
+        
+        // 如果有选中的任务，更新详情
+        if (selectedTask) {
+          for (const cat of ["important", "daily", "creative"]) {
+            const found = tasksData?.tasks?.[cat]?.find(t => t.id === selectedTask.id);
+            if (found) {
+              selectTask(selectedTask.id, cat);
+              break;
+            }
+          }
+        }
+      }
+    } catch(e) {
+      console.error("Message parse error:", e);
+    }
+  });
+  
+  // 更新同步状态
+  function updateSyncStatus() {
+    // 显示当前刷新时间，而非任务文件时间
+    const now = new Date();
+    lastSyncEl.textContent = `最后同步: ${now.toLocaleString('zh-CN')}`;
+    syncStatusEl.className = "sync-status ok";
+    syncStatusEl.textContent = "● 正常";
+  }
+  
+  // HTML 转义
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+  
+  // 绑定刷新按钮
+  document.getElementById("btn-refresh").onclick = loadTasks;
+  
+  // 绑定移动任务按钮
+  document.querySelectorAll(".move-btn").forEach(btn => {
+    btn.onclick = () => moveTask(btn.dataset.move);
+  });
+  
+  // 绑定删除按钮
+  document.getElementById("btn-delete").onclick = showDeleteConfirm;
+  
+  // 绑定确认弹窗按钮
+  document.getElementById("confirm-cancel").onclick = hideDeleteConfirm;
+  document.getElementById("confirm-ok").onclick = () => {
+    hideDeleteConfirm();
+    deleteTask();
+  };
+  
+  // 点击弹窗背景关闭
+  document.getElementById("confirm-modal").onclick = (e) => {
+    if (e.target.id === "confirm-modal") hideDeleteConfirm();
+  };
+  
+  // 自动刷新：每30秒检查一次更新
+  setInterval(loadTasks, 30000);
+  
+  // 初始化时加载任务
+  loadTasks();
+})();
+</script>
